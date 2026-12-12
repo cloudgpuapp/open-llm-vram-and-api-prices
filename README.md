@@ -60,7 +60,7 @@ can change it. Check [cloudgpu.app/models](https://cloudgpu.app/models) for curr
 
 ```python
 from datasets import load_dataset
-vram = load_dataset("cloudgpu/open-llm-vram-and-api-prices", "vram_requirements", split="train")
+vram = load_dataset("csv", data_files="https://cloudgpu.app/data/vram-requirements.csv", split="train")
 ```
 
 ```python
