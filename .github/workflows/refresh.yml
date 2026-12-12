@@ -1,0 +1,29 @@
+name: Refresh data
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/refresh.sh
+      - name: Commit if changed
+        run: |
+          git config user.name "cloudgpu-data-bot"
+          git config user.email "actions@users.noreply.github.com"
+          # 价格 JSON 里的 retrieved_at 每次都变：只有 CSV 或其余字段变了才提交
+          if git diff --quiet -- data/*.csv; then git checkout -- data; exit 0; fi
+          git add data && git commit -m "Refresh data $(date -u +%F)" && git push
+      # 配了 HF_TOKEN 这个 secret 才同步到 Hugging Face
+      - name: Sync to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_REPO: ${{ vars.HF_REPO }}
+        if: env.HF_TOKEN != '' && env.HF_REPO != ''
+        run: |
+          pip install -q "huggingface_hub>=0.24"
+          python -c "import os;from huggingface_hub import upload_folder;upload_folder(repo_id=os.environ['HF_REPO'],repo_type='dataset',folder_path='.',allow_patterns=['README.md','LICENSE','data/*'],token=os.environ['HF_TOKEN'],commit_message='Refresh data')"

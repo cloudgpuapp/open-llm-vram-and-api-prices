@@ -1,0 +1,51 @@
+model,id,family,modality,unit,input_usd_per_1m_tokens,output_usd_per_1m_tokens,cached_input_usd_per_1m_tokens,context_tokens,usd_per_image,usd_per_1m_characters,usd_per_audio_second,usd_per_video_from,tools,reasoning,url
+Claude Opus 5.5,claude-opus-5-5,Claude,text,per 1M tokens,2,10,0.1,1000000,,,,,,,https://cloudgpu.app/models/claude-opus-5-5
+Claude Opus 5,claude-opus-5,Claude,text,per 1M tokens,2.5,12.5,0.25,1000000,,,,,,,https://cloudgpu.app/models/claude-opus-5
+Claude Opus 4.8,claude-opus-4-8,Claude,text,per 1M tokens,2.5,12.5,0.25,1000000,,,,,,,https://cloudgpu.app/models/claude-opus-4-8
+Claude Opus 4.7,claude-opus-4-7,Claude,text,per 1M tokens,2.5,12.5,0.25,1000000,,,,,,,https://cloudgpu.app/models/claude-opus-4-7
+Claude Opus 4.6,claude-opus-4-6,Claude,text,per 1M tokens,2.5,12.5,0.25,1000000,,,,,,,https://cloudgpu.app/models/claude-opus-4-6
+Claude Sonnet 5.5,claude-sonnet-5-5,Claude,text,per 1M tokens,1,5,0.05,1000000,,,,,,,https://cloudgpu.app/models/claude-sonnet-5-5
+Claude Sonnet 5,claude-sonnet-5,Claude,text,per 1M tokens,1,5,0.1,1000000,,,,,,,https://cloudgpu.app/models/claude-sonnet-5
+Claude Sonnet 4.6,claude-sonnet-4-6,Claude,text,per 1M tokens,1.5,7.5,0.15,1000000,,,,,,,https://cloudgpu.app/models/claude-sonnet-4-6
+Claude Fable 5.1,claude-fable-5-1,Claude,text,per 1M tokens,5,25,0.125,1000000,,,,,,,https://cloudgpu.app/models/claude-fable-5-1
+Claude Fable 5,claude-fable-5,Claude,text,per 1M tokens,5,25,0.5,1000000,,,,,,,https://cloudgpu.app/models/claude-fable-5
+GPT-6 Astra,gpt-6-astra,GPT,text,per 1M tokens,6,30,0.6,400000,,,,,,,https://cloudgpu.app/models/gpt-6-astra
+GPT-6 Sol,gpt-6-sol,GPT,text,per 1M tokens,1.2,6,0.12,400000,,,,,,,https://cloudgpu.app/models/gpt-6-sol
+GPT-6.1 Sol,gpt-6.1-sol,GPT,text,per 1M tokens,1.2,6,0.06,400000,,,,,,,https://cloudgpu.app/models/gpt-6-1-sol
+GPT-5.6 Terra,gpt-5.6-terra,GPT,text,per 1M tokens,1.5,9,0.15,400000,,,,,,,https://cloudgpu.app/models/gpt-5-6-terra
+GPT-5.6 Sol,gpt-5.6-sol,GPT,text,per 1M tokens,3,18,0.3,400000,,,,,,,https://cloudgpu.app/models/gpt-5-6-sol
+gpt-oss-120b,gpt-oss-120b,GPT,text,per 1M tokens,0.135,0.54,0.0675,131072,,,,,true,false,https://cloudgpu.app/models/gpt-oss-120b
+DeepSeek V4 Pro,deepseek-v4-pro,DeepSeek,text,per 1M tokens,1.3065,3.564,1.3065,131072,,,,,true,true,https://cloudgpu.app/models/deepseek-v4-pro
+DeepSeek V4 Flash,deepseek-v4-flash,DeepSeek,text,per 1M tokens,0.27,1.08,0.027,131072,,,,,true,false,https://cloudgpu.app/models/deepseek-v4-flash
+DeepSeek V4.1 Flash,deepseek-v4.1-flash,DeepSeek,text,per 1M tokens,0.27,1.08,0.009,131072,,,,,true,true,https://cloudgpu.app/models/deepseek-v4-1-flash
+Qwen3.8 Max,qwen3.8-max,Qwen,text,per 1M tokens,1.8,5.4,0.36,262144,,,,,true,true,https://cloudgpu.app/models/qwen3-8-max
+Qwen3.7 Max,qwen3.7-max,Qwen,text,per 1M tokens,2.25,6.75,0.45,262144,,,,,true,true,https://cloudgpu.app/models/qwen3-7-max
+Qwen3.6 Plus,qwen3.6-plus,Qwen,text,per 1M tokens,0.45,2.7,0.09,65536,,,,,true,true,https://cloudgpu.app/models/qwen3-6-plus
+Qwen3.8 Flash,qwen3.8-flash,Qwen,text,per 1M tokens,0.135,0.423,0.027,1000000,,,,,true,true,https://cloudgpu.app/models/qwen3-8-flash
+Qwen3.5 397B,qwen3.5-397b,Qwen,text,per 1M tokens,0.54,3.24,0.3,262144,,,,,true,true,https://cloudgpu.app/models/qwen3-5-397b
+Qwen3.6 35B,qwen3.6-35b,Qwen,text,per 1M tokens,0.3375,2.025,0.15,262144,,,,,true,true,https://cloudgpu.app/models/qwen3-6-35b
+Qwen3.8 27B,qwen3.8-27b,Qwen,text,per 1M tokens,0.45,2.7,0.09,262144,,,,,true,true,https://cloudgpu.app/models/qwen3-8-27b
+Qwen3 Coder 480B,qwen3-coder-480b,Qwen,text,per 1M tokens,0.45,1.8,0.15,262144,,,,,true,false,https://cloudgpu.app/models/qwen3-coder-480b
+Kimi K3,kimi-k3,Kimi,text,per 1M tokens,2.8642,14.3212,0.29,262144,,,,,true,true,https://cloudgpu.app/models/kimi-k3
+Kimi K2.7 Code,kimi-k2.7-code,Kimi,text,per 1M tokens,0.9,3.8,0.2,262144,,,,,true,true,https://cloudgpu.app/models/kimi-k2-7-code
+Kimi K2.6,kimi-k2.6,Kimi,text,per 1M tokens,0.855,3.6,0.144,262144,,,,,true,true,https://cloudgpu.app/models/kimi-k2-6
+Kimi K2.5,kimi-k2.5,Kimi,text,per 1M tokens,0.855,3.6,0.15,262144,,,,,true,false,https://cloudgpu.app/models/kimi-k2-5
+GLM-5.3,glm-5.3,GLM,text,per 1M tokens,1.26,3.96,0.234,131072,,,,,true,true,https://cloudgpu.app/models/glm-5-3
+GLM-5.3 Flash,glm-5.3-flash,GLM,text,per 1M tokens,0.135,0.45,0.027,131072,,,,,true,false,https://cloudgpu.app/models/glm-5-3-flash
+GLM-5.2,glm-5.2,GLM,text,per 1M tokens,1.26,3.96,0.23,131072,,,,,true,true,https://cloudgpu.app/models/glm-5-2
+GLM-5.1,glm-5.1,GLM,text,per 1M tokens,1.26,3.96,0.24,131072,,,,,true,false,https://cloudgpu.app/models/glm-5-1
+MiniMax M3,minimax-m3,MiniMax,text,per 1M tokens,0.2814,1.1055,0.1407,1000000,,,,,true,true,https://cloudgpu.app/models/minimax-m3
+FLUX.2 [pro],flux-2-pro,FLUX,image,per image,,,,,0.024,,,,,,https://cloudgpu.app/models/flux-2-pro
+FLUX.2 [dev],flux-2-dev,FLUX,image,per image,,,,,0.015,,,,,,https://cloudgpu.app/models/flux-2-dev
+FLUX.1 [dev],flux-1-dev,FLUX,image,per image,,,,,0.0125,,,,,,https://cloudgpu.app/models/flux-1-dev
+FLUX.1 [schnell],flux-1-schnell,FLUX,image,per image,,,,,0.0015,,,,,,https://cloudgpu.app/models/flux-1-schnell
+Seedream 5 Flash,seedream-5-flash,Seedream,image,per image,,,,,0.0175,,,,,,https://cloudgpu.app/models/seedream-5-flash
+Kokoro TTS,kokoro-tts,Kokoro,speech,per 1M characters,,,,,,7.5,,,,,https://cloudgpu.app/models/kokoro-tts
+Chatterbox TTS,chatterbox-tts,Chatterbox,speech,per 1M characters,,,,,,7.5,,,,,https://cloudgpu.app/models/chatterbox-tts
+Whisper v3 Turbo,whisper-v3-turbo,Whisper,transcription,per second of audio,,,,,,,0.00005,,,,https://cloudgpu.app/models/whisper-v3-turbo
+Whisper v3,whisper-v3,Whisper,transcription,per second of audio,,,,,,,0.00005,,,,https://cloudgpu.app/models/whisper-v3
+Qwen3-ASR,qwen3-asr,Qwen,transcription,per second of audio,,,,,,,0.00003,,,,https://cloudgpu.app/models/qwen3-asr
+Hailuo 2.3,hailuo-2.3,Hailuo,video,per video,,,,,,,,0.21,,,https://cloudgpu.app/models/hailuo-2-3
+Hailuo 2.3 Fast,hailuo-2.3-fast,Hailuo,video,per video,,,,,,,,0.145,,,https://cloudgpu.app/models/hailuo-2-3-fast
+Wan 3.0,wan-3.0,Wan,video,per video,,,,,,,,0.19,,,https://cloudgpu.app/models/wan-3-0
+Wan 3.0 Prime,wan-3.0-prime,Wan,video,per video,,,,,,,,0.3,,,https://cloudgpu.app/models/wan-3-0-prime
