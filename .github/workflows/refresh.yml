@@ -27,4 +27,6 @@ jobs:
         if: env.HF_TOKEN != '' && env.HF_REPO != ''
         run: |
           pip install -q "huggingface_hub>=0.24"
+          # 只打印令牌属于哪个账号、什么权限，便于排查 403；不打印令牌本身
+          python -c "import os,json;from huggingface_hub import whoami;w=whoami(token=os.environ['HF_TOKEN']);a=(w.get('auth') or {}).get('accessToken') or {};print('HF account:',w.get('name'),'orgs:',[o.get('name') for o in w.get('orgs',[])],'token role:',a.get('role'),'fine-grained scopes:',json.dumps(a.get('fineGrained',{}).get('scoped',[]))[:400])"
           python -c "import os;from huggingface_hub import create_repo,upload_folder;create_repo(os.environ['HF_REPO'],repo_type='dataset',exist_ok=True,token=os.environ['HF_TOKEN']);upload_folder(repo_id=os.environ['HF_REPO'],repo_type='dataset',folder_path='.',allow_patterns=['README.md','LICENSE','data/*'],token=os.environ['HF_TOKEN'],commit_message='Refresh data')"
