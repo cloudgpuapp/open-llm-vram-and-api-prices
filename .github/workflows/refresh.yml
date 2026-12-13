@@ -11,7 +11,7 @@ jobs:
     # 放在 job 级：步骤级 env 在本步骤的 if 里读不到，放那里会让同步永远被跳过
     env:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
-      HF_REPO: ${{ vars.HF_REPO || 'cloudgpuapp/open-llm-vram-and-api-prices' }}
+      HF_REPO: ${{ vars.HF_REPO || 'CloudGPUap/open-llm-vram-and-api-prices' }}
     steps:
       - uses: actions/checkout@v4
       - run: bash scripts/refresh.sh
