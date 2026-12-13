@@ -8,6 +8,10 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    # 放在 job 级：步骤级 env 在本步骤的 if 里读不到，放那里会让同步永远被跳过
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_REPO: ${{ vars.HF_REPO }}
     steps:
       - uses: actions/checkout@v4
       - run: bash scripts/refresh.sh
@@ -20,9 +24,6 @@ jobs:
           git add data && git commit -m "Refresh data $(date -u +%F)" && git push
       # 配了 HF_TOKEN 这个 secret 才同步到 Hugging Face
       - name: Sync to Hugging Face
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_REPO: ${{ vars.HF_REPO }}
         if: env.HF_TOKEN != '' && env.HF_REPO != ''
         run: |
           pip install -q "huggingface_hub>=0.24"
