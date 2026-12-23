@@ -7,7 +7,7 @@
   },
   "page": "https://cloudgpu.app/datasets",
   "endpoint": "https://cloudgpu.app/v1 (OpenAI-compatible; one key for every model)",
-  "retrieved_at": "2026-12-15T23:20:51.813Z",
+  "retrieved_at": "2026-12-23T10:18:09.555Z",
   "note": "Prices are the rates billed by cloudgpu.app at retrieval time, in USD. They can change; re-fetch rather than caching for long.",
   "models": [
     {
@@ -207,6 +207,42 @@
       "tools": true,
       "reasoning": false,
       "url": "https://cloudgpu.app/models/qwen3-coder-480b"
+    },
+    {
+      "model": "Qwen3-VL 30B",
+      "id": "qwen3-vl-30b",
+      "family": "Qwen",
+      "modality": "text",
+      "unit": "per 1M tokens",
+      "input_usd_per_1m_tokens": 0.18,
+      "output_usd_per_1m_tokens": 0.72,
+      "cached_input_usd_per_1m_tokens": 0.18,
+      "context_tokens": 262144,
+      "usd_per_image": null,
+      "usd_per_1m_characters": null,
+      "usd_per_audio_second": null,
+      "usd_per_video_from": null,
+      "tools": null,
+      "reasoning": false,
+      "url": "https://cloudgpu.app/models/qwen3-vl-30b"
+    },
+    {
+      "model": "Qwen3-VL 235B",
+      "id": "qwen3-vl-235b",
+      "family": "Qwen",
+      "modality": "text",
+      "unit": "per 1M tokens",
+      "input_usd_per_1m_tokens": 0.36,
+      "output_usd_per_1m_tokens": 1.44,
+      "cached_input_usd_per_1m_tokens": 0.18,
+      "context_tokens": 262144,
+      "usd_per_image": null,
+      "usd_per_1m_characters": null,
+      "usd_per_audio_second": null,
+      "usd_per_video_from": null,
+      "tools": null,
+      "reasoning": false,
+      "url": "https://cloudgpu.app/models/qwen3-vl-235b"
     },
     {
       "model": "Kimi K3",
