@@ -119,6 +119,20 @@ for row in rows:
 
 Both [R1](https://huggingface.co/deepseek-ai/DeepSeek-R1/raw/main/config.json) and [V3.1](https://huggingface.co/deepseek-ai/DeepSeek-V3.1/raw/main/config.json) allow 163,840 configured positions. With formatting included, 163,840 − 131,072 leaves 32,768 positions for generation. At that prompt length, compressed 16-bit MLA cache takes 8.58 GiB per sequence (61 × 576 × 2 × 131,072 bytes). Check the runtime cap before reserving output. [R1 calculator details](https://cloudgpu.app/vram/deepseek-r1)
 
+### How can I check the context limit before filtering by VRAM?
+
+For a single 131,072-token sequence, filter by `context_status` first. This snapshot has 300 such rows across 100 models and three precisions. Of these, 4 models fit their configured window, 21 exceed it and 75 await review. Count distinct slugs to avoid counting each precision as a separate model.
+
+[Download Parquet](https://huggingface.co/api/datasets/CloudGPUap/open-llm-vram-and-api-prices/parquet/vram_context_2_57_0/train/0.parquet) and run this query in DuckDB with the file saved as `0.parquet`.
+
+```sql
+SELECT context_status, count(DISTINCT slug) AS models, count(*) AS scenarios
+FROM '0.parquet'
+WHERE context_length = 131072 AND concurrency = 1
+GROUP BY context_status
+ORDER BY context_status
+```
+
 Select `vram_context_2_57_0` for 162 scenarios within configured limits, 63 above and 675 awaiting review. [Source](https://github.com/cloudgpu-app/cloudgpu-examples/commit/2684c117192c045a8838df4dcc7ae2cef492c787)
 
 ### How much VRAM does Qwen3-Coder-30B-A3B-Instruct need at 128K?
