@@ -131,19 +131,19 @@ Select `vram_context_2_59_0` for 189 scenarios within configured limits, 63 abov
 
 ### How many models still fit when the sequence grows from 32K to 128K?
 
-In v2.58.0, 5 of 26 checked models accommodate 131,072 tokens. All 26 accommodate 32,768 tokens. The other 74 models await verification. Each model contributes three weight precisions, so divide the 15 qualifying rows at 128K by three to get five models. Check available VRAM separately with the [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator).
+In v2.59.0, **7 of 28 checked models** accommodate 131,072 tokens. All 28 accommodate 32,768 tokens. The other 72 models await verification. Each model contributes three weight precisions, so 21 qualifying rows at 128K represent seven models. Check available VRAM separately with the [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator).
 
 | Tokens per sequence | Within configured limit | Above configured limit | Awaiting review |
 | --- | ---: | ---: | ---: |
-| 8,192 | 26 | 0 | 74 |
-| 32,768 | 26 | 0 | 74 |
-| 131,072 | 5 | 21 | 74 |
+| 8,192 | 28 | 0 | 72 |
+| 32,768 | 28 | 0 | 72 |
+| 131,072 | 7 | 21 | 72 |
 
-[Download the verified Parquet snapshot](https://huggingface.co/api/datasets/CloudGPUap/open-llm-vram-and-api-prices/parquet/vram_context_2_58_0/train/0.parquet). To list the five models, run this DuckDB query on the downloaded file.
+[Download the verified Parquet snapshot](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/refs%2Fconvert%2Fparquet/vram_context_2_59_0/train/0000.parquet). Save it as `0000.parquet` and run this DuckDB query to list the seven models.
 
 ```sql
 SELECT DISTINCT slug, config_url
-FROM '0.parquet'
+FROM '0000.parquet'
 WHERE context_length = 131072 AND context_status = 'within_config_limit'
 ORDER BY slug
 ```
