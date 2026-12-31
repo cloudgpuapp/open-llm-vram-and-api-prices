@@ -121,6 +121,25 @@ for row in rows:
 
 The [configured window](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/raw/main/config.json) fits 126,976 prompt tokens plus 4,096 generated tokens. Include formatting and image tokens in that prompt budget. A full 131,072-token prompt uses every position. At full length the single-sequence estimate with 4-bit weights is **33.6 GB** (12 GB weights + 20 GiB cache + 1.6 GB overhead in calculator units). [Model page](https://cloudgpu.app/vram/mistral-small-3-1-24b)
 
+### How many models still fit when the sequence grows from 32K to 128K?
+
+In v2.58.0, 5 of 26 checked models accommodate 131,072 tokens. All 26 accommodate 32,768 tokens. The other 74 models await verification. Each model contributes three weight precisions, so divide the 15 qualifying rows at 128K by three to get five models. Check available VRAM separately with the [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator).
+
+| Tokens per sequence | Within configured limit | Above configured limit | Awaiting review |
+| --- | ---: | ---: | ---: |
+| 8,192 | 26 | 0 | 74 |
+| 32,768 | 26 | 0 | 74 |
+| 131,072 | 5 | 21 | 74 |
+
+[Download the verified Parquet snapshot](https://huggingface.co/api/datasets/CloudGPUap/open-llm-vram-and-api-prices/parquet/vram_context_2_58_0/train/0.parquet). To list the five models, run this DuckDB query on the downloaded file.
+
+```sql
+SELECT DISTINCT slug, config_url
+FROM '0.parquet'
+WHERE context_length = 131072 AND context_status = 'within_config_limit'
+ORDER BY slug
+```
+
 Choose `vram_context_2_58_0` for 171 rows within configured windows, 63 above and 666 awaiting review. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/8640dc4f98c9f79eec8ede3f85a71a72696ecdd5)
 
 ### How many tokens fit after a 128K prompt on R1 and V3.1?
