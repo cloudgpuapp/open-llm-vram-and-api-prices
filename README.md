@@ -32,6 +32,8 @@ configs:
   data_files: vram-context-2.54.0.csv
 - config_name: vram_context_2_55_0
   data_files: vram-context-2.55.0.csv
+- config_name: vram_context_2_58_0
+  data_files: vram-context-2.58.0.csv
 - config_name: vram_context_2_57_0
   data_files: vram-context-2.57.0.csv
 - config_name: vram_context_2_56_0
@@ -114,6 +116,12 @@ for row in rows:
 | 8,192 | 9.42 GB | within_config_limit |
 | 32,768 | 10.73 GB | within_config_limit |
 | 131,072 | 15.98 GB | above_config_limit |
+
+### Can Mistral Small 3.1 24B generate another 4,096 tokens after a 131,072-token prompt?
+
+The [configured window](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/raw/main/config.json) fits 126,976 prompt tokens plus 4,096 generated tokens. Include formatting and image tokens in that prompt budget. A full 131,072-token prompt uses every position. At full length the single-sequence estimate with 4-bit weights is **33.6 GB** (12 GB weights + 20 GiB cache + 1.6 GB overhead in calculator units). [Model page](https://cloudgpu.app/vram/mistral-small-3-1-24b)
+
+Choose `vram_context_2_58_0` for 171 rows within configured windows, 63 above and 666 awaiting review. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/8640dc4f98c9f79eec8ede3f85a71a72696ecdd5)
 
 ### How many tokens fit after a 128K prompt on R1 and V3.1?
 
