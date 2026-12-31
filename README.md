@@ -30,6 +30,8 @@ configs:
   data_files: vram-context-2.53.0.csv
 - config_name: vram_context_2_54_0
   data_files: vram-context-2.54.0.csv
+- config_name: vram_context_2_55_0
+  data_files: vram-context-2.55.0.csv
 ---
 
 # Open LLM VRAM requirements and model API prices
@@ -108,6 +110,25 @@ for row in rows:
 | 8,192 | 9.42 GB | within_config_limit |
 | 32,768 | 10.73 GB | within_config_limit |
 | 131,072 | 15.98 GB | above_config_limit |
+
+### How many text tokens fit alongside images in Qwen2.5-VL-7B-Instruct?
+
+We are the CloudGPU team. The default window holds **128,000 tokens**. If the processor counts 8,192 visual tokens and you reserve 4,096 tokens for the response, **115,712 tokens** remain for text, instructions and formatting. Check the complete input length after processing the images. The 131,072-token estimate exceeds the configured window by 3,072 tokens. [Configuration](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/main/config.json) · [Model estimates](https://cloudgpu.app/vram/qwen2-5-vl-7b) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+At 32,768 total tokens with one sequence, 8-bit weights and a 16-bit KV cache, the estimate is **11.46 GB**. Vision processing can add temporary memory use. The v2.55.0 snapshot includes 900 scenarios, of which 126 fit checked limits, 63 exceed them and 711 await verification. [Fixed CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/70e02e67aaa98dab6a8c009a4bb2667f621756b5/vram-context-2.55.0.csv) · [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/4d11aac7e0012d0dbbf12b504a22418c937f64c9)
+
+```python
+import csv
+import hashlib
+from pathlib import Path
+
+path = Path("vram-context-2.55.0.csv")
+assert hashlib.sha256(path.read_bytes()).hexdigest() == "f7012cf0b783a57243843b6f2f34880cc8bc8c2956f56934fc148c48fcb53c73"
+with path.open(encoding="utf-8", newline="") as stream:
+    rows = list(csv.DictReader(stream))
+assert len(rows) == 900 and len(rows[0]) == 22
+print(sum(row["context_status"] == "within_config_limit" for row in rows))
+```
 
 ### How much VRAM does Qwen2.5-Coder-7B-Instruct need at 8K and 32K?
 
