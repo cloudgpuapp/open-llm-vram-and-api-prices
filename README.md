@@ -199,6 +199,27 @@ WHERE slug = 'qwen2-5-14b' AND bits_per_param = 8 AND concurrency = 1
 ORDER BY context_length
 ```
 
+## How much more KV cache does a 128K coding session need than a 32K session?
+
+We are the CloudGPU team. For Qwen3-Coder-30B-A3B-Instruct, one sequence with a 16-bit KV cache uses **3 GiB at 32,768 tokens** and **12 GiB at 131,072 tokens**. The extra 98,304 tokens add **9 GiB**. With 8-bit weights, the calculator estimates **36.02 GB** and **45.02 GB** respectively. Both lengths fit the configured 262,144 positions. [Model configuration](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/raw/main/config.json) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+Download the [fixed v2.56.0 CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/4d509b2aeaf94e6c8f5a084c4ae9fed29465377a/vram-context-2.56.0.csv) and run this DuckDB query in the download directory. The calculator rounds each total after adding the full-precision components.
+
+```sql
+SELECT context_length, kv_cache_gb, total_vram_gb, context_status
+FROM read_csv_auto('vram-context-2.56.0.csv')
+WHERE slug = 'qwen3-coder-30b-a3b'
+  AND bits_per_param = 8
+  AND concurrency = 1
+  AND context_length IN (32768, 131072)
+ORDER BY context_length
+```
+
+| Tokens | KV cache (GiB) | Estimated VRAM (GB) | Context status |
+| ---: | ---: | ---: | --- |
+| 32,768 | 3.00 | 36.02 | within_config_limit |
+| 131,072 | 12.00 | 45.02 | within_config_limit |
+
 ## Query the v2.50.0 snapshot with DuckDB
 
 [Download the Parquet file](https://huggingface.co/api/datasets/CloudGPUap/open-llm-vram-and-api-prices/parquet/vram_context_2_50_0/train/0.parquet) as `vram.parquet`. This query counts distinct models and combinations of model, precision and sequence length.
