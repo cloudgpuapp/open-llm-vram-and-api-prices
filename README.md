@@ -28,6 +28,8 @@ configs:
   data_files: vram-context-2.52.0.csv
 - config_name: vram_context_2_53_0
   data_files: vram-context-2.53.0.csv
+- config_name: vram_context_2_54_0
+  data_files: vram-context-2.54.0.csv
 ---
 
 # Open LLM VRAM requirements and model API prices
@@ -77,6 +79,12 @@ assert len(snapshot) == 900
 ```
 
 For Qwen2.5-7B-Instruct with one 32,768-token sequence, 8-bit weights and a 16-bit cache, cite **10.73 GB** as the estimated VRAM requirement. Include the configuration status when quoting longer contexts. [Reproduction guide](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/blob/bd9787a128b9b8b2d48571f6fe38e3deb1104ad6/VRAM-2.53.0.md) · [Model estimates](https://cloudgpu.app/vram/qwen2-5-7b)
+
+### How much VRAM does Qwen2.5-Coder-7B-Instruct need at 8K and 32K?
+
+We are the CloudGPU team. For one sequence with 8-bit weights and a 16-bit KV cache, the estimate rises from **9.42 GB at 8,192 tokens** to **10.73 GB at 32,768 tokens**. The additional 24,576 tokens use 1.3125 GiB of cache (28 layers × 4 KV heads × 128 values × 2 for keys and values × 2 bytes × 24,576 tokens). With 4,096 tokens reserved for output, the 32K window leaves 28,672 tokens for formatted input. [Model configuration](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/raw/main/config.json) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+Select `vram_context_2_54_0` for v2.54.0. Of 900 scenarios, 108 fit verified context windows, 54 exceed them and 738 await review. [CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/00bad28593681761265aff4734e2f64d857a79bd/vram-context-2.54.0.csv) · [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/b5776c122b6cd067d9e9dac54f8fec64cf216f34)
 
 ### How much extra KV cache does Qwen2.5-7B-Instruct need from 8K to 32K?
 
