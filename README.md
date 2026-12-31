@@ -32,6 +32,8 @@ configs:
   data_files: vram-context-2.54.0.csv
 - config_name: vram_context_2_55_0
   data_files: vram-context-2.55.0.csv
+- config_name: vram_context_2_57_0
+  data_files: vram-context-2.57.0.csv
 - config_name: vram_context_2_56_0
   data_files: vram-context-2.56.0.csv
 ---
@@ -112,6 +114,12 @@ for row in rows:
 | 8,192 | 9.42 GB | within_config_limit |
 | 32,768 | 10.73 GB | within_config_limit |
 | 131,072 | 15.98 GB | above_config_limit |
+
+### How many tokens fit after a 128K prompt on R1 and V3.1?
+
+Both [R1](https://huggingface.co/deepseek-ai/DeepSeek-R1/raw/main/config.json) and [V3.1](https://huggingface.co/deepseek-ai/DeepSeek-V3.1/raw/main/config.json) allow 163,840 configured positions. With formatting included, 163,840 − 131,072 leaves 32,768 positions for generation. At that prompt length, compressed 16-bit MLA cache takes 8.58 GiB per sequence (61 × 576 × 2 × 131,072 bytes). Check the runtime cap before reserving output. [R1 calculator details](https://cloudgpu.app/vram/deepseek-r1)
+
+Select `vram_context_2_57_0` for 162 scenarios within configured limits, 63 above and 675 awaiting review. [Source](https://github.com/cloudgpu-app/cloudgpu-examples/commit/2684c117192c045a8838df4dcc7ae2cef492c787)
 
 ### How much VRAM does Qwen3-Coder-30B-A3B-Instruct need at 128K?
 
