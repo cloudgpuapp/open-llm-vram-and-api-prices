@@ -18,6 +18,16 @@ configs:
   data_files: data/vram-requirements.csv
 - config_name: model_api_prices
   data_files: data/model-api-prices.csv
+- config_name: vram_context_2_48_0
+  data_files: vram-context-2.48.0.csv
+- config_name: vram_context_2_50_0
+  data_files: vram-context-2.50.0.csv
+- config_name: vram_context_2_51_0
+  data_files: vram-context-2.51.0.csv
+- config_name: vram_context_2_52_0
+  data_files: vram-context-2.52.0.csv
+- config_name: vram_context_2_53_0
+  data_files: vram-context-2.53.0.csv
 ---
 
 # Open LLM VRAM requirements and model API prices
@@ -29,7 +39,7 @@ Two small, regularly refreshed datasets from [CloudGPU](https://cloudgpu.app/dat
 | `data/vram-requirements.csv` / `.json` | 100 | GPU memory needed to run and fine-tune open-weight models |
 | `data/model-api-prices.csv` / `.json` | ~50 | Prices for chat, image, speech, transcription and video models on one OpenAI-compatible API |
 
-A GitHub Action refreshes the files daily from `https://cloudgpu.app/data/`.
+A GitHub Action refreshes the two tables under `data/` daily from `https://cloudgpu.app/data/`.
 
 ## VRAM requirements
 
@@ -48,6 +58,58 @@ that fits at FP16 and 4-bit, and memory for QLoRA, LoRA and full fine-tuning.
 These are estimates. Real usage changes with the inference engine, batch size and kernels.
 Try other settings in the [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator).
 
+## CloudGPU LLM VRAM Requirements
+
+### How do I cite a VRAM estimate after the daily refresh?
+
+We are the CloudGPU team. Cite the snapshot version, model slug, precision, context length and concurrency. The following example pins v2.53.0 to the revision containing all five snapshot configurations. [Fixed dataset card](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/blob/20709fe3f502b8a913dd7be7a380f6a3ddc97a40/README.md) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+```python
+from datasets import load_dataset
+
+snapshot = load_dataset(
+    "CloudGPUap/open-llm-vram-and-api-prices",
+    name="vram_context_2_53_0",
+    revision="20709fe3f502b8a913dd7be7a380f6a3ddc97a40",
+    split="train",
+)
+assert len(snapshot) == 900
+```
+
+For Qwen2.5-7B-Instruct with one 32,768-token sequence, 8-bit weights and a 16-bit cache, cite **10.73 GB** as the estimated VRAM requirement. Include the configuration status when quoting longer contexts. [Reproduction guide](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/blob/bd9787a128b9b8b2d48571f6fe38e3deb1104ad6/VRAM-2.53.0.md) · [Model estimates](https://cloudgpu.app/vram/qwen2-5-7b)
+
+### How much extra KV cache does Qwen2.5-7B-Instruct need from 8K to 32K?
+
+We are the CloudGPU team. For one sequence with FP16 cache, going from 8,192 to 32,768 tokens adds **1.3125 GiB** of cache. Each token uses 28 layers × 4 KV heads × 128 values × 2 for keys and values × 2 bytes = 57,344 bytes. With 8-bit weights, estimated VRAM rises from **9.42 GB to 10.73 GB**. The default window includes both input and output. [Configuration](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/main/config.json) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+Choose `vram_context_2_53_0` for the 2026-12-31 snapshot. Across 900 rows, 84 fit verified limits, 42 exceed them and 774 await review. [CSV](./vram-context-2.53.0.csv) · [Source](https://github.com/cloudgpu-app/cloudgpu-examples/commit/dda7163baeb81a1f163bda973f83f10f360e903e)
+
+### How many input tokens fit if Qwen2.5-14B-Instruct needs a 4K reply?
+
+We are the CloudGPU team. With the default 32,768-token window, reserve 4,096 tokens for generation and allow **28,672 input tokens** including system instructions, chat formatting and prior messages. At the full 32,768 tokens, one sequence with 8-bit weights and FP16 cache uses an estimated **22.51 GB** (14.77 GB weights + 6.00 GiB cache + 1.74 GB overhead under the calculator convention). [Model configuration](https://huggingface.co/Qwen/Qwen2.5-14B-Instruct/raw/main/config.json) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator) · [Model details](https://cloudgpu.app/vram/qwen2-5-14b)
+
+Select `vram_context_2_52_0` for the 2026-12-31 snapshot. Of 900 scenarios, 66 fit the checked limits, 33 exceed them and 801 await verification. [Download CSV](./vram-context-2.52.0.csv) · [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/4a1659948cef7ee32c8e686f6458378261e258bf)
+
+### How much VRAM does Qwen3-32B need at 32K?
+
+We are the CloudGPU team. For one 32,768-token sequence with 16-bit weights and FP16 KV cache, we estimate **77.88 GB**. The weights use 65.60 GB, the cache uses 8 GB and overhead adds 4.28 GB. At 131,072 tokens the estimate rises to 101.88 GB and exceeds the default 40,960-token window. [Configuration](https://huggingface.co/Qwen/Qwen3-32B/raw/main/config.json) · [Model estimates](https://cloudgpu.app/vram/qwen3-32b) · [Calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+Load `vram_context_2_51_0` for the 2026-12-31 snapshot. Of 900 scenarios, 48 fit the checked window, 24 exceed it and 828 await verification. For a reproducible comparison, filter by `slug`, `precision` and `context_length`. [CSV](./vram-context-2.51.0.csv) · [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/ca85b175fc1638aa24656c9dd6dace18e2ebf3f0)
+
+### Can Qwen3-14B use 128K with 52.08 GB of VRAM?
+
+The default configuration supports 40,960 tokens. The 52.08 GB estimate models a single 131,072-token sequence with 16-bit weights and FP16 cache, exceeding the configured window by 90,112 tokens. At 32,768 tokens the estimate is 37.08 GB. [Model configuration](https://huggingface.co/Qwen/Qwen3-14B/raw/main/config.json) · [Model page](https://cloudgpu.app/vram/qwen3-14b) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+The CloudGPU team checked 45 of 900 estimates in v2.50.0. Of those, 30 fit the configured length and 15 exceed it. The remaining 855 await verification. Select `vram_context_2_50_0` in the loading example below to reproduce this release. [CSV](./vram-context-2.50.0.csv) · [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/7eabbaa7b4e84cb96ffc9ad52e27bb324ff8fda9)
+
+### Archived v2.48.0 snapshot
+
+Choose `vram_context_2_48_0` for a fixed snapshot of 100 models × 3 weight precisions × 3 sequence lengths. The CloudGPU team maintains this table. [CSV download](./vram-context-2.48.0.csv) · [Source and generator](https://github.com/cloudgpu-app/cloudgpu-examples/tree/9e9ce77e44197df516109c6b51bb6ace62ff7991/llm-vram-requirements)
+
+Use `slug`, `precision` and `context_length` together to identify a row. Each estimate covers one sequence. Add `weights_gb`, `kv_cache_gb` and `overhead_gb` before rounding to obtain `total_vram_gb`. The cache uses FP16 across all three weight precisions. GPU suggestions reflect estimated capacity. Check `context_status` before deployment. Of 900 estimates, six fall within the checked model limit, three exceed it and 891 await verification. The source and check date appear in `config_url` and `config_checked_at` for verified rows.
+
+Cite as CloudGPU team, *CloudGPU LLM VRAM Requirements*, v2.48.0, 2026-12-31, CC BY 4.0. Include the model, precision and sequence length when quoting a result.
+
 ## Model API prices
 
 Prices in USD on [cloudgpu.app](https://cloudgpu.app/models): per 1M input / output /
@@ -55,6 +117,51 @@ cached-input tokens for chat models, per image, per 1M characters (text to speec
 per audio second (transcription) and per video. Context length and feature flags are
 included where known. The data is generated from the live billing table, so a refresh
 can change it. Check [cloudgpu.app/models](https://cloudgpu.app/models) for current prices.
+
+## How does context length affect Qwen2.5-14B-Instruct at 8 bits?
+
+We are the CloudGPU team. For one sequence with 8-bit weights and FP16 KV cache, increasing context from 8,192 to 32,768 tokens adds **4.50 GB** to the estimated VRAM requirement, from **18.01 GB to 22.51 GB**. The 131,072-token scenario estimates 40.51 GB and exceeds the default 32,768-token limit. [Model page](https://cloudgpu.app/vram/qwen2-5-14b) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+Download the [v2.52.0 Parquet file](https://huggingface.co/api/datasets/CloudGPUap/open-llm-vram-and-api-prices/parquet/vram_context_2_52_0/train/0.parquet) as `vram252.parquet` and run this DuckDB query. The CSV and Parquet matched across all 900 rows and 22 columns on 2026-12-31, including null values.
+
+```sql
+SELECT context_length, total_vram_gb, context_status
+FROM read_parquet('vram252.parquet')
+WHERE slug = 'qwen2-5-14b' AND bits_per_param = 8 AND concurrency = 1
+ORDER BY context_length
+```
+
+## Query the v2.50.0 snapshot with DuckDB
+
+[Download the Parquet file](https://huggingface.co/api/datasets/CloudGPUap/open-llm-vram-and-api-prices/parquet/vram_context_2_50_0/train/0.parquet) as `vram.parquet`. This query counts distinct models and combinations of model, precision and sequence length.
+
+```sql
+SELECT context_status, count(DISTINCT slug) AS models, count(*) AS scenarios
+FROM read_parquet('vram.parquet')
+GROUP BY context_status
+ORDER BY context_status
+```
+
+The five checked models each have six scenarios within the configured limit and three above it. The other 95 models account for 855 unchecked scenarios. A model can appear in both checked groups. Count distinct slugs across the full table to get 100 models. On 2026-12-31 the CloudGPU team compared all 900 rows across 22 columns with the CSV, including missing values. [Browse the rows](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/viewer/vram_context_2_50_0/train) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+## Load the v2.48.0 VRAM snapshot
+
+[Download Parquet](https://huggingface.co/api/datasets/CloudGPUap/open-llm-vram-and-api-prices/parquet/vram_context_2_48_0/train/0.parquet) or select the configuration explicitly with Python. The following query returns 4.81, 5.13 and 5.76 GB for 4-, 8- and 16-bit weights respectively at 32K with a single sequence.
+
+```python
+from datasets import load_dataset
+
+table = load_dataset(
+    "CloudGPUap/open-llm-vram-and-api-prices",
+    name="vram_context_2_48_0",
+    split="train",
+)
+rows = table.filter(lambda r: r["slug"] == "qwen3-0-6b" and r["context_length"] == 32768)
+for row in rows.sort("bits_per_param"):
+    print(row["bits_per_param"], row["total_vram_gb"])
+```
+
+The Parquet file stores token counts as integers, memory estimates as doubles and configuration dates as strings. Use `context_status` to check coverage. The 891 unchecked rows have null configuration dates and URLs. All three multi-node Kimi-K2 rows have null `headroom_gb`. Keep those values missing when computing average headroom.
 
 ## Load it
 
