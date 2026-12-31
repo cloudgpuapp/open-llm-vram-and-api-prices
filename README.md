@@ -32,6 +32,8 @@ configs:
   data_files: vram-context-2.54.0.csv
 - config_name: vram_context_2_55_0
   data_files: vram-context-2.55.0.csv
+- config_name: vram_context_2_59_0
+  data_files: vram-context-2.59.0.csv
 - config_name: vram_context_2_58_0
   data_files: vram-context-2.58.0.csv
 - config_name: vram_context_2_57_0
@@ -120,6 +122,12 @@ for row in rows:
 ### Can Mistral Small 3.1 24B generate another 4,096 tokens after a 131,072-token prompt?
 
 The [configured window](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/raw/main/config.json) fits 126,976 prompt tokens plus 4,096 generated tokens. Include formatting and image tokens in that prompt budget. A full 131,072-token prompt uses every position. At full length the single-sequence estimate with 4-bit weights is **33.6 GB** (12 GB weights + 20 GiB cache + 1.6 GB overhead in calculator units). [Model page](https://cloudgpu.app/vram/mistral-small-3-1-24b)
+
+### How much KV cache does R1 Distill Llama 70B need for four 8K sequences?
+
+Four independent 8,192-token sequences need **10 GiB** of 16-bit KV cache in total. Each sequence uses 80 layers × 8 KV heads × 128 elements × 2 tensors × 2 bytes × 8,192 tokens, or 2.5 GiB. The weights are shared across sequences. The [model configuration](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-70B/raw/main/config.json) sets a 131,072-token limit per sequence. [Calculate VRAM for this model](https://cloudgpu.app/vram/deepseek-r1-distill-llama-70b)
+
+Select `vram_context_2_59_0` for 189 scenarios within configured limits, 63 above and 648 awaiting verification. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/895e4b31d4b5f7479d4b8014dc5d8cfc3bb5f4d8)
 
 ### How many models still fit when the sequence grows from 32K to 128K?
 
