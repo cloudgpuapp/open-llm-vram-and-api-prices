@@ -32,6 +32,8 @@ configs:
   data_files: vram-context-2.54.0.csv
 - config_name: vram_context_2_55_0
   data_files: vram-context-2.55.0.csv
+- config_name: vram_context_2_56_0
+  data_files: vram-context-2.56.0.csv
 ---
 
 # Open LLM VRAM requirements and model API prices
@@ -110,6 +112,14 @@ for row in rows:
 | 8,192 | 9.42 GB | within_config_limit |
 | 32,768 | 10.73 GB | within_config_limit |
 | 131,072 | 15.98 GB | above_config_limit |
+
+### How much VRAM does Qwen3-Coder-30B-A3B-Instruct need at 128K?
+
+We are the CloudGPU team. For a single 131,072-token sequence with 8-bit weights and a 16-bit KV cache, the calculator estimates **45.02 GB**. At 32,768 tokens it estimates **36.02 GB**. The extra 98,304 tokens add **9 GiB** of KV cache across 48 layers with four KV heads and 128 values per head. The estimate assumes all experts reside on the GPU. [Model estimates](https://cloudgpu.app/vram/qwen3-coder-30b-a3b) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+The 30B-A3B and 480B-A35B Instruct configurations specify **262,144 positions**. With 131,072 input tokens including formatting, the context window has 131,072 positions left. The runtime and available memory can further limit generation. [30B-A3B configuration](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/raw/main/config.json) · [480B-A35B configuration](https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct/raw/main/config.json)
+
+Select `vram_context_2_56_0` to reproduce the 2027-01-01 snapshot. Across 900 scenarios, **144 fit verified windows**, **63 exceed them** and **693 await review**. Each of the two newly checked models contributes nine scenarios within its configured window. [Fixed CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/4d509b2aeaf94e6c8f5a084c4ae9fed29465377a/vram-context-2.56.0.csv) · [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/4b8e817d040e09036fa781e6b13f00c1b2f1a220)
 
 ### How many text tokens fit alongside images in Qwen2.5-VL-7B-Instruct?
 
