@@ -145,6 +145,19 @@ Allow **34.5 GiB extra** for a single sequence with a 16-bit cache. The [model c
 
 Select `vram_context_2_61_0` for 210 cases within configured limits, 69 above and 621 awaiting review. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/0cd0c750648d29c3cde733e600aceed74a6af6ee)
 
+### How much KV cache does GLM-4.5 need at 128K with 4-bit weights?
+
+One sequence at 131,072 tokens uses **46 GiB** of 16-bit KV cache. That is 92 layers × 8 KV heads × 128 elements × 2 tensors × 2 bytes × 131,072 tokens. The same sequence uses 40 GiB on R1 Distill Llama 70B and 32 GiB on R1 Distill Qwen 32B. [Download v2.61.0](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/refs%2Fconvert%2Fparquet/vram_context_2_61_0/train/0000.parquet) and run this DuckDB query to reproduce the three largest cache estimates among models within their configured windows.
+
+```sql
+SELECT slug, kv_cache_gb
+FROM '0000.parquet'
+WHERE context_length = 131072 AND bits_per_param = 4
+  AND context_status = 'within_config_limit'
+ORDER BY kv_cache_gb DESC, slug
+LIMIT 3
+```
+
 ### Which checked model exceeds its window at 32,768 tokens with 4-bit weights?
 
 Phi-4 is the only one in v2.60.0. Its estimated 14.97 GB includes 7.35 GB of weights, 6.25 GiB of KV cache and 1.37 GB of overhead in calculator units. Its configured window covers 16,384 tokens. [Download the Parquet file](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/refs%2Fconvert%2Fparquet/vram_context_2_60_0/train/0000.parquet) and run this DuckDB query to reproduce the result.
