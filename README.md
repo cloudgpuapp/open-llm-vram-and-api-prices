@@ -158,6 +158,10 @@ ORDER BY kv_cache_gb DESC, slug
 LIMIT 3
 ```
 
+### How much KV cache do four independent 128K sequences require?
+
+With 16-bit KV entries and four fully occupied sequences of 131,072 tokens each, GLM-4.5 needs **184 GiB** of cache (4 × 46 GiB). R1 Distill Llama 70B needs 160 GiB and R1 Distill Qwen 32B needs 128 GiB. These estimates assume each sequence stores its own cache. Add one copy of the weights for a single shared model instance. [Estimate total VRAM](https://cloudgpu.app/gpu-vram-calculator)
+
 ### Which checked model exceeds its window at 32,768 tokens with 4-bit weights?
 
 Phi-4 is the only one in v2.60.0. Its estimated 14.97 GB includes 7.35 GB of weights, 6.25 GiB of KV cache and 1.37 GB of overhead in calculator units. Its configured window covers 16,384 tokens. [Download the Parquet file](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/refs%2Fconvert%2Fparquet/vram_context_2_60_0/train/0000.parquet) and run this DuckDB query to reproduce the result.
