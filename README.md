@@ -32,8 +32,8 @@ configs:
   data_files: vram-context-2.54.0.csv
 - config_name: vram_context_2_55_0
   data_files: vram-context-2.55.0.csv
-- config_name: vram_context_2_65_0
-  data_files: vram-context-2.65.0.csv
+- config_name: vram_context_2_66_0
+  data_files: vram-context-2.66.0.csv
 - config_name: vram_context_2_62_0
   data_files: vram-context-2.62.0.csv
 - config_name: vram_context_2_61_0
@@ -82,7 +82,7 @@ Try other settings in the [VRAM calculator](https://cloudgpu.app/gpu-vram-calcul
 
 ### Why does the memory gap between R1 Distill 7B and 8B grow at 128K?
 
-At 131,072 tokens, [Llama 8B](https://cloudgpu.app/vram/deepseek-r1-distill-llama-8b) needs an estimated **21.2 GB** versus **11.99 GB** for [Qwen 7B](https://cloudgpu.app/vram/deepseek-r1-distill-qwen-7b). Of the 9.21 GB difference in calculator units, 9 comes from the KV cache (16 versus 7 GiB), 0.2 from weights and 0.01 from overhead. At 8,192 tokens the gap is just 6.20 − 5.43 = 0.77 GB. Compare one sequence with 4-bit weights and 16-bit cache in the [v2.65.0 CSV](./vram-context-2.65.0.csv). Both windows pass the configuration check. Runtime allocations can still limit usable context.
+At 131,072 tokens, [Llama 8B](https://cloudgpu.app/vram/deepseek-r1-distill-llama-8b) needs an estimated **21.2 GB** versus **11.99 GB** for [Qwen 7B](https://cloudgpu.app/vram/deepseek-r1-distill-qwen-7b). Of the 9.21 GB difference in calculator units, 9 comes from the KV cache (16 versus 7 GiB), 0.2 from weights and 0.01 from overhead. At 8,192 tokens the gap is just 6.20 − 5.43 = 0.77 GB. Compare one sequence with 4-bit weights and 16-bit cache in the [v2.66.0 CSV](./vram-context-2.66.0.csv). Both windows pass the configuration check. Runtime allocations can still limit usable context.
 
 ### How do I cite a VRAM estimate after the daily refresh?
 
@@ -159,7 +159,7 @@ At 32,768 tokens one sequence uses **6 GiB** of 16-bit KV cache. The [configurat
 
 The 16-bit KV cache grows from **0.44 GiB to 1.75 GiB** per sequence. With 28 layers, four KV heads and 128 elements per head, each token takes 28 × 4 × 128 × 2 tensors × 2 bytes = 56 KiB. Adding 24,576 tokens costs 1.3125 GiB before rounding. [Model configuration](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/main/config.json) · [VRAM estimates](https://cloudgpu.app/vram/deepseek-r1-distill-qwen-7b)
 
-Choose `vram_context_2_65_0` for 246 rows within configured limits, 69 above and 585 awaiting review. [Source](https://github.com/cloudgpu-app/cloudgpu-examples/commit/1905f240f0621a6e64855f6eb3dfdca428ca566d)
+Choose `vram_context_2_66_0` for 255 rows within configured limits, 69 above and 576 awaiting review. [Source](https://github.com/cloudgpu-app/cloudgpu-examples/commit/3f68f8c24d62ef1909eb3bfc153be512a1e0a7bf)
 
 Use `vram_context_2_62_0` for 219 rows within configured limits, 69 above and 612 awaiting review. [Source](https://github.com/cloudgpu-app/cloudgpu-examples/commit/8d217a4c95b579ac5111aef5f91951b1595c1ea6)
 
@@ -167,11 +167,11 @@ Select `vram_context_2_61_0` for 210 cases within configured limits, 69 above an
 
 ### Which verified 4-bit model fits a 16 GB estimate at 131,072 tokens?
 
-R1 Distill Qwen 7B is the only match among the 35 models checked in v2.65.0. The calculator estimates **11.99 GB** for one sequence by adding 3.8 GB of weights, 7 GiB of KV cache and 1.19 GB of overhead in calculator units. The [configured window](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/main/config.json) includes both prompt and output. [Download the CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/main/vram-context-2.65.0.csv) and run the following query in DuckDB.
+R1 Distill Qwen 7B is the only match among the 36 models checked in v2.66.0. The calculator estimates **11.99 GB** for one sequence by adding 3.8 GB of weights, 7 GiB of KV cache and 1.19 GB of overhead in calculator units. The [configured window](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/main/config.json) includes both prompt and output. [Download the CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/main/vram-context-2.66.0.csv) and run the following query in DuckDB.
 
 ```sql
 SELECT slug, weights_gb, kv_cache_gb, overhead_gb, total_vram_gb
-FROM 'vram-context-2.65.0.csv'
+FROM 'vram-context-2.66.0.csv'
 WHERE context_length = 131072 AND bits_per_param = 4
   AND context_status = 'within_config_limit'
   AND total_vram_gb <= 16
@@ -218,19 +218,19 @@ WHERE bits_per_param = 4 AND context_length = 32768
 
 ### How many models still fit when the sequence grows from 32K to 128K?
 
-In v2.65.0, **13 of 35 checked models** support 131,072 positions. At 32,768 tokens, 34 of the 35 checked models fit. At 128K, 13 models × 3 weight precisions give 39 qualifying rows. Count distinct model slugs when comparing coverage across precisions. [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator)
+In v2.66.0, **14 of 36 checked models** support 131,072 positions. At 32,768 tokens, 35 of the 36 checked models fit. At 128K, 14 models × 3 weight precisions give 42 qualifying rows. Count distinct model slugs when comparing coverage across precisions. [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator)
 
 | Tokens per sequence | Within configured limit | Above configured limit | Awaiting review |
 | --- | ---: | ---: | ---: |
-| 8,192 | 35 | 0 | 65 |
-| 32,768 | 34 | 1 | 65 |
-| 131,072 | 13 | 22 | 65 |
+| 8,192 | 36 | 0 | 64 |
+| 32,768 | 35 | 1 | 64 |
+| 131,072 | 14 | 22 | 64 |
 
-[Download the CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/main/vram-context-2.65.0.csv) and run this DuckDB query to list the thirteen models.
+[Download the CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/main/vram-context-2.66.0.csv) and run this DuckDB query to list the fourteen models.
 
 ```sql
 SELECT DISTINCT slug, config_url
-FROM 'vram-context-2.65.0.csv'
+FROM 'vram-context-2.66.0.csv'
 WHERE context_length = 131072 AND context_status = 'within_config_limit'
 ORDER BY slug
 ```
