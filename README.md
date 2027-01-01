@@ -80,6 +80,12 @@ Try other settings in the [VRAM calculator](https://cloudgpu.app/gpu-vram-calcul
 
 ## CloudGPU LLM VRAM Requirements
 
+### Can Hermes 3 70B generate 2,048 tokens after a 30,720-token prompt on 48 GiB?
+
+The estimate exceeds the budget by **0.06 calculator units**. One sequence with 4-bit weights and a 16-bit KV cache reaches 32,768 tokens including output. The [32K row](./vram-context-2.71.0.csv) totals **48.06**: 35.3 for weights + 2.76 for overhead + 10 for cache.
+
+For a shorter request, 24,576 input tokens plus 4,096 output tokens use 28,672 positions. At 320 KiB per token, the cache takes 8.75 GiB, bringing the [estimate](https://cloudgpu.app/vram/hermes-3-llama-3-1-70b) to **46.81** with 1.19 left in calculator units. Include template tokens in the prompt. Runtime allocations can consume that margin, so test with the intended inference engine.
+
 ### How much context can Devstral Small 24B on a 24 GiB card afford?
 
 For one sequence with 4-bit weights and a 16-bit KV cache, **32K fits the estimate and 128K exceeds it**. The [v2.71.0 CSV](./vram-context-2.71.0.csv) assigns 12 calculator units to weights and 1.6 to overhead. A budget of 24 leaves 10.4 for cache. At 5 GiB per 32,768 tokens, that gives a theoretical ceiling of about **68,157 tokens** including generated output. Use the [calculator](https://cloudgpu.app/vram/devstral-small-24b) with your actual precision and leave room for runtime allocations.
