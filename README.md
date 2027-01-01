@@ -183,7 +183,7 @@ WHERE bits_per_param = 4 AND context_length = 32768
 
 ### How many models still fit when the sequence grows from 32K to 128K?
 
-In v2.62.0, **10 of 32 checked models** support 131,072 positions. At 32,768 tokens, 31 of the 32 checked models fit. Three weight precisions per model give 27 qualifying rows at 128K. [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator)
+In v2.62.0, **10 of 32 checked models** support 131,072 positions. At 32,768 tokens, 31 of the 32 checked models fit. At 128K, 10 models × 3 weight precisions give 30 qualifying rows. Count distinct model slugs when comparing coverage across precisions. [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator)
 
 | Tokens per sequence | Within configured limit | Above configured limit | Awaiting review |
 | --- | ---: | ---: | ---: |
