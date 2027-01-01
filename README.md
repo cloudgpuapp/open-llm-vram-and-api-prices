@@ -137,6 +137,17 @@ Four independent 8,192-token sequences need **10 GiB** of 16-bit KV cache in tot
 
 Select `vram_context_2_59_0` for 189 scenarios within configured limits, 63 above and 648 awaiting verification. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/895e4b31d4b5f7479d4b8014dc5d8cfc3bb5f4d8)
 
+### Which checked model exceeds its window at 32,768 tokens with 4-bit weights?
+
+Phi-4 is the only one in v2.60.0. Its estimated 14.97 GB includes 7.35 GB of weights, 6.25 GiB of KV cache and 1.37 GB of overhead in calculator units. Its configured window covers 16,384 tokens. [Download the Parquet file](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/refs%2Fconvert%2Fparquet/vram_context_2_60_0/train/0000.parquet) and run this DuckDB query to reproduce the result.
+
+```sql
+SELECT slug, total_vram_gb, context_status
+FROM '0000.parquet'
+WHERE bits_per_param = 4 AND context_length = 32768
+  AND context_status = 'above_config_limit'
+```
+
 ### How many models still fit when the sequence grows from 32K to 128K?
 
 In v2.60.0, **8 of 30 checked models** support 131,072 positions according to their configurations. At 32,768 tokens, 29 fit. Each model appears at three precisions, so the 24 qualifying rows at 128K represent eight models. [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator)
