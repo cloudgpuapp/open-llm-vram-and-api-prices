@@ -80,6 +80,18 @@ Try other settings in the [VRAM calculator](https://cloudgpu.app/gpu-vram-calcul
 
 ## CloudGPU LLM VRAM Requirements
 
+### GLM-4-32B-0414 output budget: can a 30,000-token prompt generate 4,096 tokens?
+
+No. With [32,768 configured positions](https://huggingface.co/zai-org/GLM-4-32B-0414/raw/main/config.json), a fully formatted 30,000-token prompt leaves **2,768 tokens** for generation. To generate 4,096 tokens, trim 1,328 input tokens. Count chat templates and tool definitions in the input.
+
+| Reserved output tokens | Maximum formatted input tokens |
+| ---: | ---: |
+| 2,048 | 30,720 |
+| 4,096 | 28,672 |
+| 8,192 | 24,576 |
+
+All three splits use the same total window. For one sequence at that limit, the [4-bit estimate](https://cloudgpu.app/vram/glm-4-32b) is **19.71** in calculator units (16 weights + 1.91 KV cache + 1.8 overhead). In the [CSV](./vram-context-2.68.0.csv), filter by slug `glm-4-32b`, 4 bits and 32,768 tokens. The 131,072-token estimate exceeds the configured window.
+
 ### Does NeMo 12B fit on a 24 GiB GPU at 32K and 128K?
 
 For one sequence with 4-bit weights and a 16-bit KV cache, [NeMo 12B](https://cloudgpu.app/vram/mistral-nemo-12b) fits at **32,768 tokens (12.4)** and exceeds the budget at **131,072 tokens (27.41)** in calculator units. The [v2.68.0 rows](./vram-context-2.68.0.csv) leave 11.6 units free at 32K and fall short by 3.41 at 128K. The cache quadruples from 5 to 20 GiB while weights and overhead stay fixed. Totals use unrounded inputs. Count prompt and generated tokens together and allow space for runtime allocations.
