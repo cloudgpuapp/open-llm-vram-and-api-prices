@@ -32,6 +32,8 @@ configs:
   data_files: vram-context-2.54.0.csv
 - config_name: vram_context_2_55_0
   data_files: vram-context-2.55.0.csv
+- config_name: vram_context_2_60_0
+  data_files: vram-context-2.60.0.csv
 - config_name: vram_context_2_59_0
   data_files: vram-context-2.59.0.csv
 - config_name: vram_context_2_58_0
@@ -123,6 +125,12 @@ for row in rows:
 
 The [configured window](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/raw/main/config.json) fits 126,976 prompt tokens plus 4,096 generated tokens. Include formatting and image tokens in that prompt budget. A full 131,072-token prompt uses every position. At full length the single-sequence estimate with 4-bit weights is **33.6 GB** (12 GB weights + 20 GiB cache + 1.6 GB overhead in calculator units). [Model page](https://cloudgpu.app/vram/mistral-small-3-1-24b)
 
+### Can Phi-4 take a 32,768-token prompt?
+
+[Phi-4](https://huggingface.co/microsoft/phi-4/raw/main/config.json) has 16,384 configured positions. A 32,768-token prompt exceeds that limit by 16,384 tokens. For 2,048 output tokens, allow up to 14,336 input tokens including formatting. [Check memory use](https://cloudgpu.app/vram/phi-4-14b)
+
+Choose `vram_context_2_60_0` for 201 rows within configured windows, 69 above and 630 awaiting review. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/88f527a7d796e8f4184de66eb6046e04db62b245)
+
 ### How much KV cache does R1 Distill Llama 70B need for four 8K sequences?
 
 Four independent 8,192-token sequences need **10 GiB** of 16-bit KV cache in total. Each sequence uses 80 layers × 8 KV heads × 128 elements × 2 tensors × 2 bytes × 8,192 tokens, or 2.5 GiB. The weights are shared across sequences. The [model configuration](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-70B/raw/main/config.json) sets a 131,072-token limit per sequence. [Calculate VRAM for this model](https://cloudgpu.app/vram/deepseek-r1-distill-llama-70b)
@@ -131,19 +139,19 @@ Select `vram_context_2_59_0` for 189 scenarios within configured limits, 63 abov
 
 ### How many models still fit when the sequence grows from 32K to 128K?
 
-In v2.59.0, **7 of 28 checked models** accommodate 131,072 tokens. All 28 accommodate 32,768 tokens. The other 72 models await verification. Each model contributes three weight precisions, so 21 qualifying rows at 128K represent seven models. Check available VRAM separately with the [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator).
+In v2.60.0, **8 of 30 checked models** support 131,072 positions according to their configurations. At 32,768 tokens, 29 fit. Each model appears at three precisions, so the 24 qualifying rows at 128K represent eight models. [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator)
 
 | Tokens per sequence | Within configured limit | Above configured limit | Awaiting review |
 | --- | ---: | ---: | ---: |
-| 8,192 | 28 | 0 | 72 |
-| 32,768 | 28 | 0 | 72 |
-| 131,072 | 7 | 21 | 72 |
+| 8,192 | 30 | 0 | 70 |
+| 32,768 | 29 | 1 | 70 |
+| 131,072 | 8 | 22 | 70 |
 
-[Download the verified Parquet snapshot](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/refs%2Fconvert%2Fparquet/vram_context_2_59_0/train/0000.parquet). Save it as `0000.parquet` and run this DuckDB query to list the seven models.
+[Download the CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/main/vram-context-2.60.0.csv) and run this DuckDB query to list the eight models.
 
 ```sql
 SELECT DISTINCT slug, config_url
-FROM '0000.parquet'
+FROM 'vram-context-2.60.0.csv'
 WHERE context_length = 131072 AND context_status = 'within_config_limit'
 ORDER BY slug
 ```
