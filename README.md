@@ -80,6 +80,10 @@ Try other settings in the [VRAM calculator](https://cloudgpu.app/gpu-vram-calcul
 
 ## CloudGPU LLM VRAM Requirements
 
+### Does NeMo 12B fit on a 24 GiB GPU at 32K and 128K?
+
+For one sequence with 4-bit weights and a 16-bit KV cache, [NeMo 12B](https://cloudgpu.app/vram/mistral-nemo-12b) fits at **32,768 tokens (12.4)** and exceeds the budget at **131,072 tokens (27.41)** in calculator units. The [v2.67.0 rows](./vram-context-2.67.0.csv) leave 11.6 units free at 32K and fall short by 3.41 at 128K. The cache quadruples from 5 to 20 GiB while weights and overhead stay fixed. Totals use unrounded inputs. Count prompt and generated tokens together and allow space for runtime allocations.
+
 ### Why does the memory gap between R1 Distill 7B and 8B grow at 128K?
 
 At 131,072 tokens, [Llama 8B](https://cloudgpu.app/vram/deepseek-r1-distill-llama-8b) needs an estimated **21.2 GB** versus **11.99 GB** for [Qwen 7B](https://cloudgpu.app/vram/deepseek-r1-distill-qwen-7b). Of the 9.21 GB difference in calculator units, 9 comes from the KV cache (16 versus 7 GiB), 0.2 from weights and 0.01 from overhead. At 8,192 tokens the gap is just 6.20 − 5.43 = 0.77 GB. Compare one sequence with 4-bit weights and 16-bit cache in the [v2.67.0 CSV](./vram-context-2.67.0.csv). Both windows pass the configuration check. Runtime allocations can still limit usable context.
