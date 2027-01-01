@@ -161,6 +161,18 @@ Use `vram_context_2_62_0` for 219 rows within configured limits, 69 above and 61
 
 Select `vram_context_2_61_0` for 210 cases within configured limits, 69 above and 621 awaiting review. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/0cd0c750648d29c3cde733e600aceed74a6af6ee)
 
+### Which verified 4-bit model fits a 16 GB estimate at 131,072 tokens?
+
+R1 Distill Qwen 7B is the only match among the 33 models checked in v2.63.0. The calculator estimates **11.99 GB** for one sequence by adding 3.8 GB of weights, 7 GiB of KV cache and 1.19 GB of overhead in calculator units. The [configured window](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/main/config.json) includes both prompt and output. [Download the CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/main/vram-context-2.63.0.csv) and run the following query in DuckDB.
+
+```sql
+SELECT slug, weights_gb, kv_cache_gb, overhead_gb, total_vram_gb
+FROM 'vram-context-2.63.0.csv'
+WHERE context_length = 131072 AND bits_per_param = 4
+  AND context_status = 'within_config_limit'
+  AND total_vram_gb <= 16
+```
+
 ### Will R1 Distill Qwen 14B fit on a 16 GB GPU at 32K with 4-bit weights?
 
 The single-sequence estimate is **14.77 GB**, leaving 1.23 GB of estimated headroom. The calculator adds 7.4 GB for weights, 6 GiB for 16-bit KV cache and 1.37 GB for overhead in calculator units. At 131,072 tokens, the cache grows to 24 GiB and the total reaches 32.77 GB. [Download the v2.62.0 Parquet file](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/refs%2Fconvert%2Fparquet/vram_context_2_62_0/train/0000.parquet) to reproduce all three estimates in DuckDB.
