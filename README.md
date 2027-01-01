@@ -153,6 +153,17 @@ Use `vram_context_2_62_0` for 219 rows within configured limits, 69 above and 61
 
 Select `vram_context_2_61_0` for 210 cases within configured limits, 69 above and 621 awaiting review. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/0cd0c750648d29c3cde733e600aceed74a6af6ee)
 
+### Will R1 Distill Qwen 14B fit on a 16 GB GPU at 32K with 4-bit weights?
+
+The single-sequence estimate is **14.77 GB**, leaving 1.23 GB of estimated headroom. The calculator adds 7.4 GB for weights, 6 GiB for 16-bit KV cache and 1.37 GB for overhead in calculator units. At 131,072 tokens, the cache grows to 24 GiB and the total reaches 32.77 GB. [Download the v2.62.0 Parquet file](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/refs%2Fconvert%2Fparquet/vram_context_2_62_0/train/0000.parquet) to reproduce all three estimates in DuckDB.
+
+```sql
+SELECT context_length, kv_cache_gb, total_vram_gb
+FROM '0000.parquet'
+WHERE slug = 'deepseek-r1-distill-qwen-14b' AND bits_per_param = 4
+ORDER BY context_length
+```
+
 ### How much KV cache does GLM-4.5 need at 128K with 4-bit weights?
 
 One sequence at 131,072 tokens uses **46 GiB** of 16-bit KV cache. That is 92 layers × 8 KV heads × 128 elements × 2 tensors × 2 bytes × 131,072 tokens. The same sequence uses 40 GiB on R1 Distill Llama 70B and 32 GiB on R1 Distill Qwen 32B. [Download v2.61.0](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/refs%2Fconvert%2Fparquet/vram_context_2_61_0/train/0000.parquet) and run this DuckDB query to reproduce the three largest cache estimates among models within their configured windows.
