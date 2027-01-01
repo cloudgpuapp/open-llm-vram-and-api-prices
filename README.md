@@ -80,6 +80,18 @@ Try other settings in the [VRAM calculator](https://cloudgpu.app/gpu-vram-calcul
 
 ## CloudGPU LLM VRAM Requirements
 
+### How much context can Devstral Small 24B on a 24 GiB card afford?
+
+For one sequence with 4-bit weights and a 16-bit KV cache, **32K fits the estimate and 128K exceeds it**. The [v2.69.0 CSV](./vram-context-2.69.0.csv) assigns 12 calculator units to weights and 1.6 to overhead. A budget of 24 leaves 10.4 for cache. At 5 GiB per 32,768 tokens, that gives a theoretical ceiling of about **68,157 tokens** including generated output. Use the [calculator](https://cloudgpu.app/vram/devstral-small-24b) with your actual precision and leave room for runtime allocations.
+
+| Total tokens | KV cache (GiB) | Estimated total (calculator units) | Margin against 24 |
+| ---: | ---: | ---: | ---: |
+| 8,192 | 1.25 | 14.85 | +9.15 |
+| 32,768 | 5 | 18.6 | +5.4 |
+| 131,072 | 20 | 33.6 | −9.6 |
+
+The 68,157-token figure is interpolated from the cache rate. It has no safety margin and has not been benchmarked.
+
 ### GLM-4-32B-0414 output budget: can a 30,000-token prompt generate 4,096 tokens?
 
 No. With [32,768 configured positions](https://huggingface.co/zai-org/GLM-4-32B-0414/raw/main/config.json), a fully formatted 30,000-token prompt leaves **2,768 tokens** for generation. To generate 4,096 tokens, trim 1,328 input tokens. Count chat templates and tool definitions in the input.
