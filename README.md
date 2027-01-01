@@ -80,6 +80,10 @@ Try other settings in the [VRAM calculator](https://cloudgpu.app/gpu-vram-calcul
 
 ## CloudGPU LLM VRAM Requirements
 
+### Why does the memory gap between R1 Distill 7B and 8B grow at 128K?
+
+At 131,072 tokens, [Llama 8B](https://cloudgpu.app/vram/deepseek-r1-distill-llama-8b) needs an estimated **21.2 GB** versus **11.99 GB** for [Qwen 7B](https://cloudgpu.app/vram/deepseek-r1-distill-qwen-7b). Of the 9.21 GB difference in calculator units, 9 comes from the KV cache (16 versus 7 GiB), 0.2 from weights and 0.01 from overhead. At 8,192 tokens the gap is just 6.20 − 5.43 = 0.77 GB. Compare one sequence with 4-bit weights and 16-bit cache in the [v2.64.0 CSV](./vram-context-2.64.0.csv). Both windows pass the configuration check. Runtime allocations can still limit usable context.
+
 ### How do I cite a VRAM estimate after the daily refresh?
 
 We are the CloudGPU team. Cite the snapshot version, model slug, precision, context length and concurrency. The following example pins v2.53.0 to the revision containing all five snapshot configurations. [Fixed dataset card](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/blob/20709fe3f502b8a913dd7be7a380f6a3ddc97a40/README.md) · [VRAM calculator](https://cloudgpu.app/gpu-vram-calculator)
