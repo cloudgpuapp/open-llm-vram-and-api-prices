@@ -32,8 +32,8 @@ configs:
   data_files: vram-context-2.54.0.csv
 - config_name: vram_context_2_55_0
   data_files: vram-context-2.55.0.csv
-- config_name: vram_context_2_67_0
-  data_files: vram-context-2.67.0.csv
+- config_name: vram_context_2_68_0
+  data_files: vram-context-2.68.0.csv
 - config_name: vram_context_2_62_0
   data_files: vram-context-2.62.0.csv
 - config_name: vram_context_2_61_0
@@ -82,11 +82,11 @@ Try other settings in the [VRAM calculator](https://cloudgpu.app/gpu-vram-calcul
 
 ### Does NeMo 12B fit on a 24 GiB GPU at 32K and 128K?
 
-For one sequence with 4-bit weights and a 16-bit KV cache, [NeMo 12B](https://cloudgpu.app/vram/mistral-nemo-12b) fits at **32,768 tokens (12.4)** and exceeds the budget at **131,072 tokens (27.41)** in calculator units. The [v2.67.0 rows](./vram-context-2.67.0.csv) leave 11.6 units free at 32K and fall short by 3.41 at 128K. The cache quadruples from 5 to 20 GiB while weights and overhead stay fixed. Totals use unrounded inputs. Count prompt and generated tokens together and allow space for runtime allocations.
+For one sequence with 4-bit weights and a 16-bit KV cache, [NeMo 12B](https://cloudgpu.app/vram/mistral-nemo-12b) fits at **32,768 tokens (12.4)** and exceeds the budget at **131,072 tokens (27.41)** in calculator units. The [v2.68.0 rows](./vram-context-2.68.0.csv) leave 11.6 units free at 32K and fall short by 3.41 at 128K. The cache quadruples from 5 to 20 GiB while weights and overhead stay fixed. Totals use unrounded inputs. Count prompt and generated tokens together and allow space for runtime allocations.
 
 ### Why does the memory gap between R1 Distill 7B and 8B grow at 128K?
 
-At 131,072 tokens, [Llama 8B](https://cloudgpu.app/vram/deepseek-r1-distill-llama-8b) needs an estimated **21.2 GB** versus **11.99 GB** for [Qwen 7B](https://cloudgpu.app/vram/deepseek-r1-distill-qwen-7b). Of the 9.21 GB difference in calculator units, 9 comes from the KV cache (16 versus 7 GiB), 0.2 from weights and 0.01 from overhead. At 8,192 tokens the gap is just 6.20 − 5.43 = 0.77 GB. Compare one sequence with 4-bit weights and 16-bit cache in the [v2.67.0 CSV](./vram-context-2.67.0.csv). Both windows pass the configuration check. Runtime allocations can still limit usable context.
+At 131,072 tokens, [Llama 8B](https://cloudgpu.app/vram/deepseek-r1-distill-llama-8b) needs an estimated **21.2 GB** versus **11.99 GB** for [Qwen 7B](https://cloudgpu.app/vram/deepseek-r1-distill-qwen-7b). Of the 9.21 GB difference in calculator units, 9 comes from the KV cache (16 versus 7 GiB), 0.2 from weights and 0.01 from overhead. At 8,192 tokens the gap is just 6.20 − 5.43 = 0.77 GB. Compare one sequence with 4-bit weights and 16-bit cache in the [v2.68.0 CSV](./vram-context-2.68.0.csv). Both windows pass the configuration check. Runtime allocations can still limit usable context.
 
 ### How do I cite a VRAM estimate after the daily refresh?
 
@@ -143,7 +143,7 @@ The [configured window](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-I
 
 [Phi-4](https://huggingface.co/microsoft/phi-4/raw/main/config.json) has 16,384 configured positions. A 32,768-token prompt exceeds that limit by 16,384 tokens. For 2,048 output tokens, allow up to 14,336 input tokens including formatting. [Check memory use](https://cloudgpu.app/vram/phi-4-14b)
 
-Choose `vram_context_2_60_0` for 201 rows within configured windows, 69 above and 630 awaiting review. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/88f527a7d796e8f4184de66eb6046e04db62b245)
+Choose `vram_context_2_60_0` for 201 rows within configured windows, 72 above and 630 awaiting review. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/88f527a7d796e8f4184de66eb6046e04db62b245)
 
 ### How much KV cache does R1 Distill Llama 70B need for four 8K sequences?
 
@@ -163,19 +163,19 @@ At 32,768 tokens one sequence uses **6 GiB** of 16-bit KV cache. The [configurat
 
 The 16-bit KV cache grows from **0.44 GiB to 1.75 GiB** per sequence. With 28 layers, four KV heads and 128 elements per head, each token takes 28 × 4 × 128 × 2 tensors × 2 bytes = 56 KiB. Adding 24,576 tokens costs 1.3125 GiB before rounding. [Model configuration](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/main/config.json) · [VRAM estimates](https://cloudgpu.app/vram/deepseek-r1-distill-qwen-7b)
 
-Choose `vram_context_2_67_0` for 264 rows within configured limits, 69 above and 567 awaiting review. [Source](https://github.com/cloudgpu-app/cloudgpu-examples/commit/4cc760e83f4154f11ac3bdd753110751cbd1adc0)
+Choose `vram_context_2_68_0` for 270 rows within configured limits, 72 above and 558 awaiting review. [Source](https://github.com/cloudgpu-app/cloudgpu-examples/commit/d8d95514c09919961c78acf6086d0916581554f8)
 
-Use `vram_context_2_62_0` for 219 rows within configured limits, 69 above and 612 awaiting review. [Source](https://github.com/cloudgpu-app/cloudgpu-examples/commit/8d217a4c95b579ac5111aef5f91951b1595c1ea6)
+Use `vram_context_2_62_0` for 219 rows within configured limits, 72 above and 612 awaiting review. [Source](https://github.com/cloudgpu-app/cloudgpu-examples/commit/8d217a4c95b579ac5111aef5f91951b1595c1ea6)
 
-Select `vram_context_2_61_0` for 210 cases within configured limits, 69 above and 621 awaiting review. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/0cd0c750648d29c3cde733e600aceed74a6af6ee)
+Select `vram_context_2_61_0` for 210 cases within configured limits, 72 above and 621 awaiting review. [Source revision](https://github.com/cloudgpu-app/cloudgpu-examples/commit/0cd0c750648d29c3cde733e600aceed74a6af6ee)
 
 ### Which verified 4-bit model fits a 16 GB estimate at 131,072 tokens?
 
-R1 Distill Qwen 7B is the only match among the 37 models checked in v2.67.0. The calculator estimates **11.99 GB** for one sequence by adding 3.8 GB of weights, 7 GiB of KV cache and 1.19 GB of overhead in calculator units. The [configured window](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/main/config.json) includes both prompt and output. [Download the CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/main/vram-context-2.67.0.csv) and run the following query in DuckDB.
+R1 Distill Qwen 7B is the only match among the 38 models checked in v2.68.0. The calculator estimates **11.99 GB** for one sequence by adding 3.8 GB of weights, 7 GiB of KV cache and 1.19 GB of overhead in calculator units. The [configured window](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/main/config.json) includes both prompt and output. [Download the CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/main/vram-context-2.68.0.csv) and run the following query in DuckDB.
 
 ```sql
 SELECT slug, weights_gb, kv_cache_gb, overhead_gb, total_vram_gb
-FROM 'vram-context-2.67.0.csv'
+FROM 'vram-context-2.68.0.csv'
 WHERE context_length = 131072 AND bits_per_param = 4
   AND context_status = 'within_config_limit'
   AND total_vram_gb <= 16
@@ -222,19 +222,19 @@ WHERE bits_per_param = 4 AND context_length = 32768
 
 ### How many models still fit when the sequence grows from 32K to 128K?
 
-In v2.67.0, **15 of 37 checked models** support 131,072 positions. At 32,768 tokens, 36 of the 37 checked models fit. At 128K, 15 models × 3 weight precisions give 45 qualifying rows. Count distinct model slugs when comparing coverage across precisions. [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator)
+In v2.68.0, **15 of 38 checked models** support 131,072 positions. At 32,768 tokens, 37 of the 38 checked models fit. At 128K, 15 models × 3 weight precisions give 45 qualifying rows. Count distinct model slugs when comparing coverage across precisions. [CloudGPU calculator](https://cloudgpu.app/gpu-vram-calculator)
 
 | Tokens per sequence | Within configured limit | Above configured limit | Awaiting review |
 | --- | ---: | ---: | ---: |
-| 8,192 | 37 | 0 | 63 |
-| 32,768 | 36 | 1 | 63 |
-| 131,072 | 15 | 22 | 63 |
+| 8,192 | 38 | 0 | 62 |
+| 32,768 | 37 | 1 | 62 |
+| 131,072 | 15 | 23 | 62 |
 
-[Download the CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/main/vram-context-2.67.0.csv) and run this DuckDB query to list the fifteen models.
+[Download the CSV](https://huggingface.co/datasets/CloudGPUap/open-llm-vram-and-api-prices/resolve/main/vram-context-2.68.0.csv) and run this DuckDB query to list the fifteen models.
 
 ```sql
 SELECT DISTINCT slug, config_url
-FROM 'vram-context-2.67.0.csv'
+FROM 'vram-context-2.68.0.csv'
 WHERE context_length = 131072 AND context_status = 'within_config_limit'
 ORDER BY slug
 ```
