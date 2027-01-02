@@ -80,6 +80,10 @@ Try other settings in the [VRAM calculator](https://cloudgpu.app/gpu-vram-calcul
 
 ## CloudGPU LLM VRAM Requirements
 
+### How much compressed KV cache does Kimi K2 Instruct need at 128K?
+
+For one sequence of 131,072 tokens, the estimated cache is **8.58 GiB** if the runtime stores one compressed latent and one rotary key per layer in 16-bit precision. The [model configuration](https://huggingface.co/moonshotai/Kimi-K2-Instruct/raw/main/config.json) gives 61 layers × (512 latent + 64 rotary elements) × 2 bytes = 70,272 bytes per token. The [nine estimates](./vram-context-2.71.0.csv) use 0.54 GiB at 8,192 tokens, 2.14 GiB at 32,768 and 8.58 GiB at 131,072 across all three weight precisions. An engine that expands keys and values needs a separate memory calculation.
+
 ### Can Hermes 3 70B generate 2,048 tokens after a 30,720-token prompt on 48 GiB?
 
 The estimate exceeds the budget by **0.06 calculator units**. One sequence with 4-bit weights and a 16-bit KV cache reaches 32,768 tokens including output. The [32K row](./vram-context-2.71.0.csv) totals **48.06**: 35.3 for weights + 2.76 for overhead + 10 for cache.
